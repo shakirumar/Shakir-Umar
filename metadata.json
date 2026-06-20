@@ -1,0 +1,6 @@
+{
+  "name": "Find My Lawyer",
+  "description": "Locate and connect with verified legal professionals in your area. Filter by specialty, fee, and rating.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

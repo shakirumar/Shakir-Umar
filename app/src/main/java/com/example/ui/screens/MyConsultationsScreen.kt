@@ -27,6 +27,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material.icons.filled.NotificationsActive
 import com.example.data.ConsultationEntity
 import com.example.ui.LawyerViewModel
 import com.example.ui.theme.*
@@ -72,6 +74,77 @@ fun MyConsultationsScreen(
         }
 
         Spacer(modifier = Modifier.height(12.dp))
+
+        // Notification Alert Status Panel
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = PolishBlueContainer.copy(alpha = 0.4f)
+            ),
+            shape = RoundedCornerShape(12.dp),
+            border = BorderStroke(1.dp, PolishBlue.copy(alpha = 0.15f))
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .background(PolishBlue.copy(alpha = 0.1f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.NotificationsActive,
+                        contentDescription = "Notifications active icon",
+                        tint = PolishBlue,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+
+                Column(
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = "Notification System Active",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = PolishNavy,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "You will get instant push alerts for status changes (Confirm/Cancel/Book) and automated alarms 8 seconds post-scheduling.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = PolishTextSecondary,
+                        lineHeight = 15.sp
+                    )
+                }
+
+                val currentContext = LocalContext.current
+                Button(
+                    onClick = {
+                        com.example.util.NotificationHelper.showReminderNotification(
+                            currentContext,
+                            9999,
+                            "Demo Consultation Reminder",
+                            "This is a preview reminder for your upcoming legal appointment. Notification flows are fully configured!"
+                        )
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = PolishBlue),
+                    shape = RoundedCornerShape(8.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    modifier = Modifier.height(30.dp).testTag("trigger_demo_notification_button")
+                ) {
+                    Text("Test Alert", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
 
         if (consultations.isEmpty()) {
             Box(

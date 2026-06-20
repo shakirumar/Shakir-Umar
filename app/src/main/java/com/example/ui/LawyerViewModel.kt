@@ -133,18 +133,62 @@ class LawyerViewModel(application: Application) : AndroidViewModel(application) 
                 status = "Scheduled"
             )
             repository.bookConsultation(appointment)
+
+            // Trigger local push notification for booking
+            val context = getApplication<Application>()
+            com.example.util.NotificationHelper.showUpdateNotification(
+                context,
+                appointment.id.hashCode() + 100,
+                "Consultation Slot Scheduled",
+                "Your consultation with Atty. $lawyerName has been successfully scheduled for $date at $time."
+            )
+
+            // Schedule a demo upcoming reminder in 8 seconds to demonstrate pushing alerts to screen
+            com.example.util.NotificationHelper.scheduleReminder(
+                context,
+                appointment.id.hashCode() + 200,
+                lawyerName,
+                date,
+                time,
+                8 // 8 seconds delay for testing feedback
+            )
         }
     }
 
     fun cancelConsultation(consultationId: Int) {
         viewModelScope.launch {
+            val context = getApplication<Application>()
+            // Find consultation details first
+            val consult = allConsultations.value.find { it.id == consultationId }
+            val lawyerText = if (consult != null) " with Atty. ${consult.lawyerName}" else ""
+            
             repository.cancelConsultation(consultationId)
+            
+            com.example.util.NotificationHelper.showUpdateNotification(
+                context,
+                consultationId,
+                "Consultation Cancelled",
+                "Your scheduled legal consultation$lawyerText has been successfully cancelled."
+            )
         }
     }
 
     fun confirmConsultation(consultationId: Int) {
         viewModelScope.launch {
             repository.confirmConsultation(consultationId)
+            
+            val context = getApplication<Application>()
+            // Find consultation to mention details
+            val consul = allConsultations.value.find { it.id == consultationId }
+            val lawyerText = if (consul != null) "with Atty. ${consul.lawyerName}" else "for your requested legal counsel"
+            val timeText = if (consul != null) "scheduled on ${consul.appointmentDate} at ${consul.appointmentTime}" else ""
+            
+            com.example.util.NotificationHelper.showUpdateNotification(
+                context,
+                consultationId,
+                "Consultation Status Updated",
+                "Your consultation $lawyerText has been successfully updated to Confirmed ($timeText)."
+            )
         }
     }
 
